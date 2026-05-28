@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.DoctorMapper">
+
+
+    <!-- SQL映射内容 -->
+
+    <insert id="insert">
+        insert into doctor(account, password, name, gender, age, office_id, room_id, career, description, magic, create_time, update_time)
+        values (#{account}, #{password}, #{name}, #{gender}, #{age}, #{officeId}, #{roomId}, #{career}, #{description}, #{magic}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateDoctor">
+        update doctor
+        <set>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="age != null">
+                age = #{age},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="magic != null">
+                magic = #{magic},
+            </if>
+            <if test="career != null">
+                career = #{career},
+            </if>
+            <if test="officeId != null">
+                office_id = #{officeId},
+            </if>
+            <if test="roomId != null">
+                room_id = #{roomId},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime}
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+    <update id="setOfficeId">
+        update doctor
+        set office_id = null
+        where office_id = #{officeId}
+    </update>
+    <update id="setRoomId">
+        update doctor
+        set room_id = null
+        where room_id = #{roomId}
+    </update>
+
+    <delete id="delete">
+        delete from doctor
+        where id = #{doctorId}
+    </delete>
+
+    <select id="login" resultType="com.hospital.pojo.Doctor">
+        select id,
+               account,
+               password,
+               name,
+               gender,
+               age,
+               office_id,
+               room_id,
+               career,
+               description,
+               magic,
+               create_time,
+               update_time
+        from doctor
+        <where>
+            <if test="account != null">
+               and account = #{account}
+            </if>
+            <if test="password != null">
+                and password = #{password}
+            </if>
+        </where>
+    </select>
+    <select id="getDoctor" resultType="com.hospital.pojo.Doctor">
+        select d.id, d.account, d.password, d.name, d.gender, d.age, d.office_id, d.room_id, d.career, d.description,
+        d.magic,d.create_time, d.update_time,o.office_name,r.room_name
+        from doctor d left join office o on d.office_id = o.id left join room r on d.room_id = r.id
+        <where>
+            <if test="doctor != null and doctor.id != null">
+                and d.id = #{doctor.id}
+            </if>
+            <if test="doctor != null and doctor.account != null">
+                and d.account = #{doctor.account}
+            </if>
+            <if test="doctor != null and doctor.password != null">
+                and d.password = #{doctor.password}
+            </if>
+            <if test="doctor != null and doctor.name != null">
+                and d.name like concat('%',#{doctor.name},'%')
+            </if>
+            <if test="doctor != null and doctor.gender != null">
+                and d.gender = #{doctor.gender}
+            </if>
+            <if test="doctor != null and doctor.age != null">
+                and d.age = #{doctor.age}
+            </if>
+            <if test="doctor != null and doctor.officeId != null">
+                and d.office_id = #{doctor.officeId}
+            </if>
+            <if test="doctor != null and doctor.roomId != null">
+                and d.room_id = #{doctor.roomId}
+            </if>
+            <if test="doctor != null and doctor.career != null">
+                and d.career = #{doctor.career}
+            </if>
+            <if test="begin != null and end != null">
+                and d.create_time between #{begin} and #{end}
+            </if>
+        </where>
+    </select>
+    
+    <select id="getDoctorsByOfficeId" resultType="com.hospital.pojo.Doctor">
+        select id, account, password, name, gender, age, office_id, room_id, career, description, magic, create_time, update_time
+        from doctor
+        where office_id = #{officeId}
+    </select>
+    
+    <select id="getDoctorsByRoomId" resultType="com.hospital.pojo.Doctor">
+        select id, account, password, name, gender, age, office_id, room_id, career, description, magic, create_time, update_time
+        from doctor
+        where room_id = #{roomId}
+    </select>
+</mapper>

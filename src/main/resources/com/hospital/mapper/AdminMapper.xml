@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.AdminMapper">
+    <insert id="log">
+        insert into admin_log(admin_id, operation, operation_time, detail) value (#{adminId}, #{operation}, #{operationTime},#{detail})
+    </insert>
+
+    <update id="update">
+        update admin set password = #{password}, update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <select id="getLog" resultType="com.hospital.pojo.AdminLog">
+        select id, admin_id, operation, operation_time, detail from admin_log
+        where admin_id = #{adminId}
+        order by operation_time desc
+    </select>
+
+    <select id="login" resultType="com.hospital.pojo.Admin">
+        select id, account, password, name, create_time, update_time from admin
+        <where>
+            <if test="account != null">
+                account = #{account}
+            </if>
+            <if test="password != null">
+                and password = #{password}
+            </if>
+        </where>
+    </select>
+</mapper>

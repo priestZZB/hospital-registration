@@ -1,0 +1,31 @@
+# Maven
+target/
+*.war
+*.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs
+logs/
+*.log
+
+# FTP & DB credentials in properties (keep template, ignore local overrides)
+application-local.properties
+*.local.properties
+
+# Uploads (FTP local test files)
+uploads/

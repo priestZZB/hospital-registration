@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.WorkdayMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="worktime.id">
+        insert into workday(doctor_id, start_worktime, end_worktime, patient_num, fee, create_time, update_time)
+        value((select id from doctor where doctor.name=#{worktime.doctorName}), #{worktime.startWorktime}, #{worktime.endWorktime}, #{worktime.patientNum}, #{worktime.fee}, #{worktime.createTime}, #{worktime.updateTime})
+    </insert>
+
+    <update id="setPatientNum">
+        update workday
+        set patient_num = #{patientNum}
+        where id = #{workdayId}
+    </update>
+
+    <delete id="delete">
+        delete from workday
+        where id = #{id}
+    </delete>
+    <delete id="deleteByDoctorId">
+        delete from workday
+        where doctor_id = #{doctorId}
+    </delete>
+
+    <select id="getWorkday" resultType="com.hospital.pojo.Workday">
+        select w.id, w.doctor_id, w.start_worktime, w.end_worktime, w.patient_num, w.fee, w.create_time, w.update_time, d.name as doctor_name
+        from workday w left join doctor d on w.doctor_id = d.id
+        <where>
+            <if test="workday.doctorId != null">
+                and doctor_id = ${workday.doctorId}
+            </if>
+            <if test="workday.patientNum != null">
+                and patient_num = #{workday.patientNum}
+            </if>
+            <if test="workday.fee != null">
+                and fee = #{workday.fee}
+            </if>
+            <if test="begin != null and end != null">
+                and w.create_time between #{begin} and #{end}
+            </if>
+        </where>
+    </select>
+    
+    <select id="getByDoctorId" resultType="com.hospital.pojo.Workday">
+        select id, doctor_id, start_worktime, end_worktime, patient_num, fee, create_time, update_time from workday
+        where doctor_id = #{doctorId}
+    </select>
+</mapper>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.PatientMapper">
+
+    <resultMap id="PatientWithRecordsMap" type="com.hospital.pojo.Patient">
+        <id property="id" column="id"/>
+        <result property="account" column="account"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="password" column="password"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="age" column="age"/>
+        <result property="gender" column="gender"/>
+        <collection property="registrationRecords"
+                    ofType="com.hospital.pojo.RegistrationRecord"
+                    javaType="list">
+            <id property="id" column="rr_id"/>
+            <result property="patientId" column="patient_id"/>
+            <result property="doctorId" column="doctor_id"/>
+            <result property="workdayId" column="workday_id"/>
+            <result property="serialNumber" column="serial_number"/>
+            <result property="state" column="state"/>
+            <result property="createTime" column="rr_create_time"/>
+            <result property="updateTime" column="rr_update_time"/>
+            <result property="fee" column="fee"/>
+            <result property="doctorName" column="doctor_name"/>
+            <result property="officeName" column="office_name"/>
+            <result property="roomName" column="room_name"/>
+            <result property="startWorktime" column="start_worktime"/>
+            <result property="endWorktime" column="end_worktime"/>
+            <result property="medicine" column="medicine"/>
+            <result property="project" column="project"/>
+        </collection>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT INTO `patient` (`account`, `name`, `phone`, `email`, `password`, `create_time`, `update_time`, `age`, `gender`)
+        VALUES (#{account}, #{name}, #{phone}, #{email}, #{password}, #{createTime}, #{updateTime}, #{age}, #{gender})
+    </insert>
+    <update id="updatePatient">
+        update patient
+        <set>
+            update_time = #{updateTime},
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="password != null">
+                password = #{password}
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="login" resultType="com.hospital.pojo.Patient">
+        SELECT `id`, `account`, `name`, `phone`, `email`, `password`, `create_time`, `update_time`, `age`, `gender`
+        FROM `patient`
+        <where>
+            <if test="account != null">
+                and account = #{account}
+            </if>
+            <if test="password != null">
+                and password = #{password}
+            </if>
+        </where>
+    </select>
+    
+    <select id="selectByAccount" resultType="com.hospital.pojo.Patient">
+        SELECT `id`, `account`, `name`, `phone`, `email`, `password`, `create_time`, `update_time`, `age`, `gender`
+        FROM `patient` 
+        WHERE `account` = #{account}
+    </select>
+
+    <select id="getPatient" resultMap="PatientWithRecordsMap">
+        select p.id, p.account, p.name, p.phone, p.email, p.password, p.create_time, p.update_time, p.age, p.gender,
+        rr.id as rr_id, rr.patient_id, rr.doctor_id,rr.workday_id, rr.serial_number, rr.state, rr.create_time as rr_create_time, rr.update_time as rr_update_time,
+        w.fee,d.name doctor_name,o.office_name,r.room_name,w.start_worktime,w.end_worktime,rr.medicine,rr.project
+        from patient p
+        left join registration_record rr on p.id = rr.patient_id
+        left join workday w on rr.workday_id = w.id
+        left join doctor d on w.doctor_id = d.id
+        left join office o on d.office_id = o.id
+        left join room r on d.room_id = r.id
+        <where>
+            <if test="patient.id != null">
+                AND p.id = #{patient.id}
+            </if>
+            <if test="patient.account != null">
+                AND p.account = #{patient.account}
+            </if>
+            <if test="patient.name != null">
+                AND p.name = #{patient.name}
+            </if>
+            <if test="patient.phone != null">
+                AND p.phone = #{patient.phone}
+            </if>
+            <if test="patient.email != null">
+                AND p.email = #{patient.email}
+            </if>
+            <if test="patient.age != null">
+                AND p.age = #{patient.age}
+            </if>
+            <if test="patient.gender != null">
+                AND p.gender = #{patient.gender}
+            </if>
+            <if test="begin != null and end != null">
+                AND p.create_time BETWEEN #{begin} AND #{end}
+            </if>
+        </where>
+        ORDER BY p.name, rr.update_time DESC
+    </select>
+</mapper>

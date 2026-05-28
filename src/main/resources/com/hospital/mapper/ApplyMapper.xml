@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.ApplyMapper">
+
+
+    <!-- SQL映射内容 -->
+
+    <insert id="insert">
+        insert into apply(doctor_id, workday_id, reason, create_time, update_time, request, state)
+        VALUES (#{doctorId}, #{workdayId}, #{reason}, #{createTime}, #{updateTime}, #{request}, #{state})
+    </insert>
+
+    <update id="updateApply">
+        update apply set state = #{state}
+        where id = #{id}
+    </update>
+
+
+    <select id="getApply" resultType="com.hospital.pojo.Apply">
+        select a.id,
+        a.doctor_id,
+        a.workday_id,
+        a.reason,
+        a.create_time,
+        a.update_time,
+        a.request,
+        a.state,
+        d.name as doctor_name,
+        w.start_worktime,
+        w.end_worktime
+        from apply a left join doctor d on a.doctor_id = d.id left join workday w on a.workday_id = w.id
+        <where>
+            <if test="id != null">
+                and a.id = #{id}
+            </if>
+            <if test="doctorId != null">
+                and a.doctor_id = #{doctorId}
+            </if>
+            <if test="workdayId != null">
+                and a.workday_id = #{workdayId}
+            </if>
+        </where>
+    </select>
+</mapper>

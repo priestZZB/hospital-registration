@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.RoomMapper">
+
+
+    <!-- SQL映射内容 -->
+
+    <insert id="addRoom">
+        insert into room(office_id, room_name, doctor_num, create_time, update_time)
+        values(#{officeId}, #{roomName}, #{doctorNum}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="setOfficeId">
+        update room
+        set office_id = null
+        where office_id = #{oldOfficeId}
+    </update>
+
+    <update id="updateRoom">
+        update room
+        set office_id = #{officeId},
+            room_name = #{roomName},
+            doctor_num = #{doctorNum},
+            update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRoom">
+        delete from room
+        where id = #{roomId}
+    </delete>
+
+    <select id="getRoom" resultType="com.hospital.pojo.Room">
+        select r.id, r.office_id, r.room_name, r.doctor_num, r.create_time, r.update_time, o.office_name
+        from room r left join office o on r.office_id = o.id
+        <where>
+            <if test="roomName != null">
+                r.room_name like concat('%',#{roomName},'%')
+            </if>
+            <if test="officeId != null">
+                and r.office_id = #{officeId}
+            </if>
+        </where>
+    </select>
+</mapper>

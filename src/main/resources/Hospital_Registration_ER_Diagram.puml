@@ -1,0 +1,155 @@
+@startuml Hospital Registration ER Diagram
+
+' 设置样式
+skinparam groupInheritance 2
+skinparam linetype ortho
+skinparam package {
+  BackgroundColor FloralWhite
+  BorderColor Orange
+}
+
+' 实体定义
+entity "管理员" as admin {
+  + id : INT <<PK>> <<AI>>
+  --
+  account : CHAR(4) <<UNIQUE>>
+  password : CHAR(16)
+  name : CHAR(16)
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "管理员日志" as admin_log {
+  + id : INT <<PK>> <<AI>>
+  --
+  # admin_id : INT <<FK>>
+  operation : VARCHAR(10)
+  operation_time : DATETIME
+  detail : VARCHAR(50)
+}
+
+entity "医生" as doctor {
+  + id : INT <<PK>> <<AI>>
+  --
+  account : CHAR(10) <<UNIQUE>>
+  password : CHAR(16)
+  name : CHAR(16)
+  gender : SMALLINT
+  age : TINYINT
+  # office_id : INT <<FK>>
+  # room_id : INT <<FK>>
+  career : SMALLINT UNSIGNED
+  description : VARCHAR(255)
+  magic : VARCHAR(200)
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "科室" as office {
+  + id : INT <<PK>> <<AI>>
+  --
+  office_name : CHAR(16) <<UNIQUE>>
+  description : VARCHAR(255)
+  doctor_num : INT UNSIGNED
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "诊室" as room {
+  + id : INT <<PK>> <<AI>>
+  --
+  # office_id : INT <<FK>>
+  room_name : CHAR(16)
+  doctor_num : INT
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "患者" as patient {
+  + id : INT <<PK>> <<AI>>
+  --
+  account : CHAR(18) <<UNIQUE>>
+  name : CHAR(16)
+  phone : VARCHAR(12) <<UNIQUE>>
+  email : CHAR(32)
+  password : CHAR(32)
+  create_time : DATETIME
+  update_time : DATETIME
+  age : SMALLINT UNSIGNED
+  gender : SMALLINT
+}
+
+entity "工作日排班" as workday {
+  + id : INT <<PK>> <<AI>>
+  --
+  # doctor_id : INT <<FK>>
+  start_worktime : DATETIME
+  end_worktime : DATETIME
+  patient_num : INT
+  fee : INT UNSIGNED
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "挂号记录" as registration_record {
+  + id : INT <<PK>> <<AI>>
+  --
+  # patient_id : INT <<FK>>
+  # doctor_id : INT <<FK>>
+  # workday_id : INT <<FK>>
+  medicine : TEXT
+  project : TEXT
+  serial_number : INT UNSIGNED
+  state : SMALLINT UNSIGNED
+  order_num : VARCHAR(100)
+  create_time : DATETIME
+  update_time : DATETIME
+}
+
+entity "申请" as apply {
+  + id : INT <<PK>> <<AI>>
+  --
+  # doctor_id : INT <<FK>>
+  # workday_id : INT <<FK>>
+  reason : TEXT
+  create_time : DATETIME
+  update_time : DATETIME
+  request : SMALLINT UNSIGNED
+  state : SMALLINT UNSIGNED
+}
+
+entity "药品" as medicine {
+  + id : INT <<PK>> <<AI>>
+  --
+  medicine_name : VARCHAR(10) <<UNIQUE>>
+  price : INT
+  description : TEXT
+}
+
+entity "检查项目" as project {
+  + id : INT <<PK>>
+  --
+  project_name : VARCHAR(10) <<UNIQUE>>
+  price : INT
+  description : TEXT
+}
+
+' 关系定义
+admin ||--o{ admin_log : "操作"
+office ||--o{ doctor : "所属"
+room ||--o{ doctor : "工作于"
+office ||--o{ room : "包含"
+
+doctor ||--o{ workday : "排班"
+doctor ||--o{ apply : "提交"
+workday }o--|| apply : "涉及"
+
+patient ||--o{ registration_record : "挂号"
+doctor ||--o{ registration_record : "接诊"
+workday }o--|| registration_record : "时段"
+
+' 弱实体关系（文本存储）
+registration_record }o..|| medicine : "包含药品"
+registration_record }o..|| project : "包含项目"
+
+@enduml

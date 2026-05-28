@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.RegistrationRecordMapper">
+
+    <!-- SQL映射内容 -->
+
+    <insert id="insert" parameterType="registrationRecord" useGeneratedKeys="true" keyProperty="id">
+        insert registration_record(patient_id, doctor_id, workday_id, serial_number, state,order_num, create_time, update_time)
+            value (#{record.patientId}, #{record.doctorId},#{record.workdayId},#{record.serialNumber}, #{record.state},#{record.orderNum}, #{record.createTime}, #{record.updateTime})
+    </insert>
+    <update id="setStateById">
+        update registration_record set state=#{state} where id=#{registrationRecordId}
+    </update>
+    <update id="diagnosis">
+        update registration_record
+        <set>
+            <if test="medicine != null">
+                medicine=#{medicine},
+            </if>
+            <if test="project != null">
+                project= #{project},
+            </if>
+            <if test="updateTime != null">
+                update_time= #{updateTime}
+            </if>
+        </set>
+        where id= #{recordId}
+    </update>
+    <delete id="delectById">
+        delete from registration_record where id=#{registrationRecordId}
+    </delete>
+    <delete id="delectByDoctorId">
+        delete from registration_record where doctor_id= #{doctorId}
+    </delete>
+    <delete id="delectByWorktimeId">
+        delete from registration_record where workday_id= #{workdayId}
+    </delete>
+    <select id="getRecord" resultType="com.hospital.pojo.RegistrationRecord">
+        select rr.id,
+        rr.patient_id,
+        rr.workday_id,
+        rr.serial_number,
+        rr.state,
+        rr.create_time,
+        rr.update_time,
+        rr.doctor_id,
+        p.name as patientName,
+        p.gender as patientGender,
+        p.age as patientAge,
+        p.phone as patientPhone
+        from registration_record rr left join patient p on rr.patient_id = p.id
+        <where>
+            <if test="record.id != null">
+                and rr.id= #{record.id}
+            </if>
+            <if test="record.doctorId != null">
+                and rr.doctor_id=#{record.doctorId}
+            </if>
+            <if test="record.patientId != null">
+               and rr.patient_id= #{record.patientId}
+            </if>
+            <if test="record.workdayId != null">
+               and rr.workday_id= #{record.workdayId}
+            </if>
+            <if test="record.patientName != null">
+               and p.name like concat('%',#{record.patientName},'%')
+            </if>
+            <if test="begin != null and end != null">
+              and  rr.create_time between #{begin} and #{end}
+            </if>
+            <if test="record.state != null">
+              and rr.state= #{record.state}
+            </if>
+        </where>
+    </select>
+</mapper>

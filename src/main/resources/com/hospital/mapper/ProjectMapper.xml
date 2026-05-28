@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.ProjectMapper">
+
+    <insert id="insert">
+        insert into project(project_name, price, description) value (#{projectName}, #{price}, #{description})
+    </insert>
+    <update id="update">
+        update project set project_name = #{projectName}, price = #{price}, description = #{description}
+        where id = #{id}
+    </update>
+    <delete id="delete">
+        delete from project where id = #{id}
+    </delete>
+    <select id="select" resultType="com.hospital.pojo.Project">
+        select id, project_name, price, description from project
+        <where>
+            <if test="id != null">
+                id = #{id}
+            </if>
+            <if test="projectName != null">
+                and project_name like concat('%', #{projectName}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

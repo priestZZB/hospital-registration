@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.OfficeMapper">
+
+
+    <!-- SQL映射内容 -->
+    <insert id="addOffice">
+        insert into office(office_name, description, doctor_num, create_time, update_time)
+        values(#{officeName}, #{description}, #{doctorNum}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateOffice">
+        update office
+        <set>
+            <if test="officeName != null">
+                office_name = #{officeName},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="doctorNum != null">
+                doctor_num = #{doctorNum},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOffice">
+        delete from office where id = #{officeId}
+    </delete>
+
+    <select id="getOffice" resultType="com.hospital.pojo.Office">
+        select id, office_name, description, doctor_num, create_time, update_time
+        from office
+        <where>
+            <if test="officeName != null">
+                office_name like concat('%', #{officeName}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>
